@@ -568,6 +568,43 @@ describe "Swagger Inventory Endpoints - Items Create" do
         expect(resp.body["errors"].first["proposed_code"]).to eq("SKIP6")
       end
 
+      it "proposes past a dense used-number window after newest code" do
+        @inventory_pool.update(shortname: "DENSE")
+
+        older = 2.days.ago
+        database[:items].multi_insert(
+          (2..51).map { |n|
+            {
+              inventory_code: "DENSE#{n}",
+              model_id: @model.id,
+              inventory_pool_id: @inventory_pool.id,
+              owner_id: @inventory_pool.id,
+              room_id: @room.id,
+              created_at: older,
+              updated_at: older
+            }
+          }
+        )
+        FactoryBot.create(:item,
+          inventory_code: "DENSE1",
+          model_id: @model.id,
+          inventory_pool_id: @inventory_pool.id,
+          owner: @inventory_pool,
+          room_id: @room.id,
+          created_at: 1.minute.ago)
+
+        resp = post_with_headers(client, url, {
+          inventory_code: "DENSE1",
+          model_id: @model.id,
+          room_id: @room.id,
+          inventory_pool_id: @inventory_pool.id,
+          owner_id: @inventory_pool.id
+        })
+
+        expect(resp.status).to eq(409)
+        expect(resp.body["errors"].first["proposed_code"]).to eq("DENSE52")
+      end
+
       it "rejects duplicate serial_number and returns status 409" do
         FactoryBot.create(:item,
           inventory_code: "SERIAL-ITEM-1",

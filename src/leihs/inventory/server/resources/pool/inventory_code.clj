@@ -74,13 +74,15 @@
 (defn- taken-codes
   "Lower-cased codes among `codes` already used by any item."
   [tx codes]
-  (->> (-> (sql/select [[:lower :inventory_code] :code])
-           (sql/from :items)
-           (sql/where [:in [:lower :inventory_code] (map str/lower-case codes)])
-           sql-format)
-       (jdbc/query tx)
-       (map :code)
-       set))
+  (if (empty? codes)
+    #{}
+    (->> (-> (sql/select [[:lower :inventory_code] :code])
+             (sql/from :items)
+             (sql/where [:in [:lower :inventory_code] (map str/lower-case codes)])
+             sql-format)
+         (jdbc/query tx)
+         (map :code)
+         set)))
 
 (defn- free-numbers
   "n numbers from `start` on, not in `skip`, whose item and package codes are
