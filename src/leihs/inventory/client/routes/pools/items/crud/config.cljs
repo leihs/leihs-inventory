@@ -20,13 +20,14 @@
                          :required true
                          :default 1
                          :label ""
+                         ;; Cap keeps review/export `ids=` GET under ~8KB proxy limits.
                          :props {:type "number"
                                  :min 0
-                                 :max 999999
+                                 :max 190
                                  :step 1}
                          :validator (-> (.. z -coerce (number))
                                         (.min 0)
-                                        (.max 999999)
+                                        (.max 190)
                                         (.int))}]))}
 
    :package

@@ -8,9 +8,10 @@
    ["@@/switch" :refer [Switch]]
    ["@@/table" :refer [Table TableBody TableCell TableHead TableHeader
                        TableRow]]
-   ["lucide-react" :refer [ArrowLeft Download]]
+   ["lucide-react" :refer [ArrowLeft]]
    ["react-i18next" :refer [useTranslation]]
    ["react-router" :as router :refer [Link]]
+   [clojure.string :as str]
    [leihs.inventory.client.components.barcode :refer [Barcode]]
    [leihs.inventory.client.components.export :refer [Export]]
    [leihs.inventory.client.components.typo :refer [Typo]]
@@ -74,8 +75,14 @@
                       ($ :div (t "intlDateTime" #js {:val (js/Date. (-> data first :created_at))}))))
                 ($ ItemSeparator))
 
-             ($ Export {:class-name "mt-6 shadow-md"
-                        :url (str "/inventory/" pool-id "/items/")})
+             ;; Without ids=, Export would dump the whole pool (count 0).
+             (when (pos? item-count)
+               ($ Export {:class-name "mt-6 shadow-md"
+                          :count item-count
+                          :url (str "/inventory/" pool-id "/items/?"
+                                    (->> data
+                                         (map #(str "ids=" (:id %)))
+                                         (str/join "&")))}))
 
              ($ Separator {:class-name "my-8"})
 

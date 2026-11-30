@@ -74,7 +74,9 @@
     :item_version
     :properties})
 
-(def columns (concat #{:id}
+(def columns (concat #{:id
+                       :created_at
+                       :updated_at}
                      required-columns
                      nullable-columns))
 
@@ -82,12 +84,19 @@
   {(s/constrained s/Keyword
                   #(clj-str/starts-with? (name %) PROPERTIES_PREFIX)) s/Any})
 
+;; Keep batch-create `ids=` review/export URLs under common ~8KB proxy limits (~41B/id).
+(def ^:private max-batch-create-count 190)
+(def BatchCreateCount
+  (s/constrained s/Int
+                 #(and (pos-int? %) (<= % max-batch-create-count))
+                 'batch-create-count-1-to-190))
+
 (def post-request
   (merge {:model_id s/Uuid
           :owner_id s/Uuid}
          {(s/optional-key :room_id) s/Uuid
           (s/optional-key :inventory_code) NonBlankStr
-          (s/optional-key :count) (s/constrained s/Int pos-int?)
+          (s/optional-key :count) BatchCreateCount
           (s/optional-key :insurance_number) (s/maybe s/Str)
           (s/optional-key :inventory_pool_id) (s/maybe s/Uuid)
           (s/optional-key :invoice_date) (s/maybe Date)

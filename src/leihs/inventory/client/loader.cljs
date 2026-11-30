@@ -240,7 +240,7 @@
           query-params (-> (js/URL. (.. route-data -request -url))
                            (.-search)
                            (js/URLSearchParams.))
-          ids (.getAll query-params "ids")
+          ids (vec (.getAll query-params "ids"))
           model-id (.get query-params "mid")
 
           model (-> http-client
@@ -248,12 +248,17 @@
                           #js {:cache false})
                     (.then #(jc (.. % -data))))
 
-          data (p/all (map (fn [id]
-                             (-> http-client
-                                 (.get (str "/inventory/" pool-id "/items/" id)
-                                       #js {:cache false})
-                                 (.then #(jc (.. % -data)))))
-                           ids))]
+          ;; Batch fetch: parallel GET /items/:id per id overwhelms the gateway on large creates.
+          fetched-items (if (seq ids)
+                          (-> http-client
+                              (.get (str "/inventory/" pool-id "/items/?"
+                                         (str/join "&" (map #(str "ids=" %) ids)))
+                                    #js {:cache false})
+                              (.then #(jc (.-data %))))
+                          [])
+          by-id (into {} (map (fn [item] [(:id item) item]) fetched-items))
+          ;; Drop ids the list did not return (deleted / other pool); keep URL order.
+          data (into [] (keep #(get by-id %) ids))]
 
     (try
       {:data data
