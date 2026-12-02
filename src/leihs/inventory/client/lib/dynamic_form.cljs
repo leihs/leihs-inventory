@@ -197,13 +197,17 @@
 
 ;; Add values dependency if present (e.g., room depends on building)
             values-dep (when (:values_dependency_field_id field)
-                         {:field (:values_dependency_field_id field)})]
+                         {:field (:values_dependency_field_id field)})
+
+            data-dep (when (:data_dependency_field_id field)
+                       {:field (:data_dependency_field_id field)})]
 
         (cond-> base-block
           (seq props) (assoc :props props)
           (:description field) (assoc :description (:description field))
           visibility-dep (assoc :visibility-dependency visibility-dep)
           values-dep (assoc :values-dependency values-dep)
+          data-dep (assoc :data-dependency data-dep)
           (:protected field) (assoc :disabled-reason :protected))))))
 
 (defn- group-fields-by-group [fields main-group]

@@ -6,6 +6,7 @@
    ["@@/input" :refer [Input]]
    ["@@/table" :refer [TableCell]]
    ["lucide-react" :refer [CirclePlus]]
+   ["react-hook-form" :refer [useWatch]]
    ["react-i18next" :refer [useTranslation]]
    [leihs.inventory.client.components.form.form-field-array :refer [FormFieldArray
                                                                     FormFieldArrayItems
@@ -62,11 +63,14 @@
 (defui CompositeField [{:keys [form block]}]
   (let [[t] (useTranslation)
         control (aget form "control")
-        get-values (aget form "getValues")
-        total-quantitiy (int (get-values "properties_total_quantity"))
-        total-allocations (reduce + (map #(int (:quantity %))
-                                         (jc (get-values (:name block)))))
-        remaining (- total-quantitiy total-allocations)]
+        dep-field (or (-> block :data-dependency :field)
+                      "properties_total_quantity")
+        total-quantity (int (useWatch #js {:control control
+                                           :name dep-field}))
+        allocations (jc (useWatch #js {:control control
+                                       :name (:name block)}))
+        total-allocations (reduce + (map #(int (:quantity %)) allocations))
+        remaining (- total-quantity total-allocations)]
 
     ($ FormField {:control control
                   :name (:name block)
