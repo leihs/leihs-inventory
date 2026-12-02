@@ -343,6 +343,48 @@ feature "Batch create items", type: :feature do
     expect(page).to have_content "Inventory List"
   end
 
+  scenario "review page loads a large batch via one list request" do
+    login(user)
+    room = FactoryBot.create(:room)
+
+    items = Array.new(50) do |idx|
+      FactoryBot.create(:item,
+        inventory_code: "#{pool.shortname}9#{format("%03d", idx)}",
+        leihs_model: model,
+        inventory_pool: pool,
+        owner: pool,
+        room: room)
+    end
+
+    ids_query = items.map { |item| "ids=#{item.id}" }.join("&")
+    visit "/inventory/#{pool.id}/items/review?#{ids_query}&mid=#{model.id}"
+
+    expect(page).to have_content("Summary", wait: 10)
+    expect(page).to have_content("Count")
+    expect(page).to have_content("50")
+
+    within "table" do
+      expect(all("tbody tr").count).to eq(50)
+    end
+
+    # Resource Timing: regression guard for N× GET /items/:id (504 / UI freeze).
+    resource_urls = page.evaluate_script(
+      "performance.getEntriesByType('resource').map(function (e) { return e.name; })"
+    )
+    items_base = "/inventory/#{pool.id}/items/"
+    list_requests = resource_urls.select { |url|
+      url.include?("#{items_base}?") && url.include?("ids=")
+    }
+    by_id_requests = resource_urls.select { |url|
+      url.match?(%r{#{Regexp.escape(items_base)}[0-9a-f-]{36}(?:\?|$)}i)
+    }
+
+    expect(list_requests.size).to eq(1),
+      "expected one items list request, got #{list_requests.size}: #{list_requests}"
+    expect(by_id_requests).to be_empty,
+      "expected no per-item GETs, got #{by_id_requests.size}: #{by_id_requests.take(5)}"
+  end
+
   scenario "duplicate serial number on review page can be overwritten" do
     login(user)
     click_on "Add inventory"
