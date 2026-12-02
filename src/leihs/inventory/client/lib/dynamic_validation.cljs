@@ -72,14 +72,11 @@
                              (z/array (z/string)))
 
                            "composite"
-                           (let [item-schema (-> (z/object (clj->js {:quantity (-> (.. z -coerce (number))
-                                                                                   (.pipe (-> (z/number)
-                                                                                              (.int)
-                                                                                              (.min 0))))
-                                                                     :location (z/string)}))
-                                                 (.transform (fn [^js obj]
-                                                               #js {:quantity (.-quantity obj)
-                                                                    :room (or (.-location obj) "")})))]
+                           (let [item-schema (z/object (clj->js {:quantity (-> (.. z -coerce (number))
+                                                                               (.pipe (-> (z/number)
+                                                                                          (.int)
+                                                                                          (.min 0))))
+                                                                 :room (z/string)}))]
                              (if (and is-required (not treat-as-optional))
                                (-> (z/array item-schema)
                                    (.min 1))

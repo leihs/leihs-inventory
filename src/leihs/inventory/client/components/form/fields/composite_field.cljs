@@ -20,7 +20,7 @@
   (let [{:keys [append]} (use-array-items)
         [t] (useTranslation)
         handle-click (fn [] (append #js {:quantity 0
-                                         :location ""}))]
+                                         :room ""}))]
     ($ FormControl
        ($ Button {:type "button"
                   :variant "outline"
@@ -50,7 +50,7 @@
         ;; Name cell
        ($ TableCell {:class-name ""}
           ($ FormField {:control control
-                        :name (str name "." index ".location")
+                        :name (str name "." index ".room")
                         :render #($ FormItem {:class-name "flex items-center space-x-2 space-y-0"}
                                     ($ FormLabel (t "pool.licenses.license.fields.entitlements.location"))
                                     ($ FormControl

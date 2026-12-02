@@ -320,11 +320,9 @@
                                              (map (fn [allocation]
                                                     (let [alloc (if (map? allocation)
                                                                   allocation
-                                                                  (js->clj allocation :keywordize-keys true))
-                                                          quantity (:quantity alloc)
-                                                          location (or (:room alloc) "")]
-                                                      {:quantity quantity
-                                                       :location location})))
+                                                                  (js->clj allocation :keywordize-keys true))]
+                                                      {:quantity (:quantity alloc)
+                                                       :room (or (:room alloc) "")})))
                                              vec))
 
                                       "autocomplete-search"
