@@ -44,6 +44,39 @@ feature "Create option", type: :feature do
     assert_field("Price", price.to_s)
   end
 
+  scenario "works with images" do
+    login(user)
+    visit "/inventory/#{pool.id}/list"
+    open_add_inventory_menu
+    click_on "New option"
+
+    fill_in "Product", with: product
+    fill_in "Inventory code", with: inventory_code
+
+    within id: "pool.option.images.title" do
+      find("input[type='file']", visible: false).attach_file "./spec/files/anon.jpg"
+      find("input[type='file']", visible: false).attach_file "./spec/files/sap.png"
+      find("tr", text: "sap.png").find("button[role='radio']").click
+    end
+
+    click_on "Save"
+    expect_toast("Option successfully created")
+
+    option = Option.find(inventory_code: inventory_code)
+    cover = Image.find(target_id: option.id, filename: "sap.png", thumbnail: false)
+    expect(option.cover_image_id).to eq cover.id
+
+    search_in_list(product)
+    expect(page).to have_selector("img[src*='/options/#{option.id}/images/#{cover.id}']")
+
+    find("a", text: "edit").click
+
+    within id: "pool.option.images.title" do
+      find("tr", text: "anon.jpg")
+      assert_checked find("tr", text: "sap.png").find("button[role='radio']")
+    end
+  end
+
   scenario "fails with invalid mandatory fields" do
     login(user)
     visit "/inventory/#{pool.id}/list"

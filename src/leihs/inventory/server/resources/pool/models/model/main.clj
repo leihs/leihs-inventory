@@ -9,7 +9,8 @@
                                                          is-deletable?
                                                          select-entries]]
    [leihs.inventory.server.resources.pool.models.basic-coercion :as co]
-   [leihs.inventory.server.resources.pool.models.common :refer [fetch-thumbnails-for-ids
+   [leihs.inventory.server.resources.pool.models.common :refer [fetch-image-attributes
+                                                                fetch-thumbnails-for-ids
                                                                 filter-and-coerce-by-spec
                                                                 filter-map-by-spec
                                                                 model->enrich-with-image-attr
@@ -31,28 +32,6 @@
 
 (defn is-model-deletable? [tx model-id]
   (is-deletable? tx :models model-id))
-
-(defn fetch-image-attributes [tx model-id pool-id]
-  (let [query (-> (sql/select
-                   :i.id
-                   :i.filename
-                   :i.content_type
-                   [[:case
-                     [:= :m.cover_image_id :i.id] true
-                     :else false]
-                    :is_cover])
-                  (sql/from [:models :m])
-                  (sql/right-join [:images :i] [:= :i.target_id :m.id])
-                  (sql/where [:and [:= :m.id model-id] [:= :i.thumbnail false]])
-                  sql-format)
-        images (jdbc/execute! tx query)
-        images-with-urls (mapv (fn [{:keys [id] :as row}]
-                                 (assoc row
-                                        :content_type (:content_type row)
-                                        :url (str "/inventory/" pool-id "/models/" model-id "/images/" id)))
-                               images)
-        filtered-images (filter-and-coerce-by-spec images-with-urls ::co/image)]
-    filtered-images))
 
 (defn fetch-accessories [tx model-id]
   (let [query (-> (sql/select :a.id :a.name)
@@ -131,7 +110,8 @@
                           sql-format)
           model-result (jdbc/execute-one! tx model-query)
           attachments (fetch-attachments tx model-id pool-id)
-          image-attributes (fetch-image-attributes tx model-id pool-id)
+          image-attributes (fetch-image-attributes tx {:table :models :segment "models"}
+                                                   model-id pool-id)
           accessories (fetch-accessories tx model-id)
           compatibles (fetch-compatibles tx model-id pool-id)
           properties (fetch-properties tx model-id)

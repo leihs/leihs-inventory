@@ -4,6 +4,7 @@
    [honey.sql :refer [format] :as sq :rename {format sql-format}]
    [honey.sql.helpers :as sql]
    [leihs.inventory.server.middlewares.debug :refer [log-by-severity]]
+   [leihs.inventory.server.resources.pool.models.basic-coercion :as co]
    [next.jdbc :as jdbc]
    [taoensso.timbre :refer [debug]]))
 
@@ -141,6 +142,29 @@
 
 (defn model->enrich-with-image-attr
   [pool-id]
-  (fn [{:keys [id image_id] :as m}]
-    (assoc m :url (when image_id
-                    (str "/inventory/" pool-id "/models/" id "/images/" image_id)))))
+  (fn [{:keys [id image_id type] :as m}]
+    (let [segment (if (= "Option" type) "options" "models")]
+      (assoc m :url (when image_id
+                      (str "/inventory/" pool-id "/" segment "/" id
+                           "/images/" image_id))))))
+
+(defn fetch-image-attributes
+  "Non-thumbnail images of a model or option incl. cover flag and url."
+  [tx {:keys [table segment]} target-id pool-id]
+  (let [query (-> (sql/select
+                   :i.id
+                   :i.filename
+                   :i.content_type
+                   [[:case
+                     [:= :t.cover_image_id :i.id] true
+                     :else false]
+                    :is_cover])
+                  (sql/from [table :t])
+                  (sql/right-join [:images :i] [:= :i.target_id :t.id])
+                  (sql/where [:and [:= :t.id target-id] [:= :i.thumbnail false]])
+                  sql-format)
+        with-url (fn [{:keys [id] :as row}]
+                   (assoc row :url (str "/inventory/" pool-id "/" segment "/"
+                                        target-id "/images/" id)))]
+    (filter-and-coerce-by-spec (mapv with-url (jdbc/execute! tx query))
+                               ::co/image)))

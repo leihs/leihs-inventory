@@ -31,6 +31,9 @@
    [leihs.inventory.server.resources.pool.models.model.images.routes :as images]
    [leihs.inventory.server.resources.pool.models.model.routes :as model]
    [leihs.inventory.server.resources.pool.models.routes :as models]
+   [leihs.inventory.server.resources.pool.options.option.images.image.routes :as o-image]
+   [leihs.inventory.server.resources.pool.options.option.images.image.thumbnail.routes :as o-image-thumbnail]
+   [leihs.inventory.server.resources.pool.options.option.images.routes :as o-images]
    [leihs.inventory.server.resources.pool.options.option.routes :as option]
    [leihs.inventory.server.resources.pool.options.routes :as options]
    [leihs.inventory.server.resources.pool.rooms.room.routes :as room]
@@ -219,6 +222,9 @@
                       (sw-software/routes)
                       (option/routes)
                       (options/routes)
+                      (o-image/routes)
+                      (o-images/routes)
+                      (o-image-thumbnail/routes)
                       (image/routes)
                       (images/routes)
                       (image/routes)
