@@ -886,6 +886,38 @@ describe "Swagger Inventory Endpoints - Items Create" do
         expect(resp.status).to eq(200)
         expect(resp.body.length).to eq(2)
       end
+
+      it "creates the maximum allowed batch of 190 items and returns status 200" do
+        resp = post_with_headers(client, url, {
+          count: 190,
+          model_id: @model.id,
+          room_id: @room.id,
+          inventory_pool_id: @inventory_pool.id,
+          owner_id: @inventory_pool.id
+        })
+
+        expect(resp.status).to eq(200)
+        expect(resp.body).to be_an(Array)
+        expect(resp.body.length).to eq(190)
+      end
+
+      it "rejects batch count 191 with 422 and creates no items" do
+        before_count = database[:items].where(inventory_pool_id: @inventory_pool.id).count
+
+        resp = post_with_headers(client, url, {
+          count: 191,
+          model_id: @model.id,
+          room_id: @room.id,
+          inventory_pool_id: @inventory_pool.id,
+          owner_id: @inventory_pool.id
+        })
+
+        expect(resp.status).to eq(422)
+        expect(resp.body["reason"]).to eq("Coercion-Error")
+        expect(resp.body["fields"]).to have_key("count")
+        expect(database[:items].where(inventory_pool_id: @inventory_pool.id).count)
+          .to eq(before_count)
+      end
     end
   end
 

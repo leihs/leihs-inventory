@@ -240,7 +240,10 @@
           query-params (-> (js/URL. (.. route-data -request -url))
                            (.-search)
                            (js/URLSearchParams.))
-          ids (vec (.getAll query-params "ids"))
+          ;; Normalize case: list API returns lowercase UUID strings.
+          ids (->> (.getAll query-params "ids")
+                   (map (comp str/lower-case str))
+                   vec)
           model-id (.get query-params "mid")
 
           model (-> http-client
@@ -248,18 +251,23 @@
                           #js {:cache false})
                     (.then #(jc (.. % -data))))
 
-          ;; Batch fetch: parallel GET /items/:id per id overwhelms the gateway on large creates.
+          ;; One list request; keep URL order.
           fetched-items (if (seq ids)
                           (-> http-client
-                              (.get (str "/inventory/" pool-id "/items/?"
-                                         (str/join "&" (map #(str "ids=" %) ids)))
+                              (.get (->> ids
+                                         (map #(str "ids=" %))
+                                         (str/join "&")
+                                         (str "/inventory/" pool-id "/items/?"))
                                     #js {:cache false})
                               (.then #(jc (.-data %))))
                           [])
-          by-id (into {} (map (fn [item] [(:id item) item]) fetched-items))
-          ;; Drop ids the list did not return (deleted / other pool); keep URL order.
+          by-id (into {} (map (fn [item]
+                                [(-> item :id str str/lower-case) item])
+                              fetched-items))
           data (into [] (keep #(get by-id %) ids))]
 
+    (when-not (and (seq data) (= (count data) (count ids)))
+      (not-found))
     (try
       {:data data
        :model model}

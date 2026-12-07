@@ -244,13 +244,25 @@ feature "Items Export", type: :feature do
     expect(exported_codes).not_to include(other_code)
   end
 
-  scenario "export is hidden on review page when no requested items remain" do
+  scenario "review page shows not found when no requested items remain" do
     login(user)
     missing_id = SecureRandom.uuid
 
     visit "/inventory/#{pool.id}/items/review?ids=#{missing_id}&mid=#{model.id}"
 
-    expect(page).to have_content("Export Test Model", wait: 10)
+    expect(page).to have_content("Page Not Found", wait: 10)
+    expect(page).to have_content("The page you're looking for doesn't exist.")
+    expect(page).to have_no_selector('[data-test-id="export-button"]')
+  end
+
+  scenario "review page shows not found when only some requested items remain" do
+    login(user)
+    missing_id = SecureRandom.uuid
+
+    visit "/inventory/#{pool.id}/items/review?ids=#{item_1.id}&ids=#{missing_id}&mid=#{model.id}"
+
+    expect(page).to have_content("Page Not Found", wait: 10)
+    expect(page).to have_content("The page you're looking for doesn't exist.")
     expect(page).to have_no_selector('[data-test-id="export-button"]')
   end
 end

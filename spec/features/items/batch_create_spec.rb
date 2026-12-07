@@ -367,7 +367,7 @@ feature "Batch create items", type: :feature do
       expect(all("tbody tr").count).to eq(50)
     end
 
-    # Resource Timing: regression guard for N× GET /items/:id (504 / UI freeze).
+    # Assert one list request and no per-item GETs.
     resource_urls = page.evaluate_script(
       "performance.getEntriesByType('resource').map(function (e) { return e.name; })"
     )
@@ -383,6 +383,36 @@ feature "Batch create items", type: :feature do
       "expected one items list request, got #{list_requests.size}: #{list_requests}"
     expect(by_id_requests).to be_empty,
       "expected no per-item GETs, got #{by_id_requests.size}: #{by_id_requests.take(5)}"
+  end
+
+  scenario "review page accepts uppercase item ids from the URL" do
+    login(user)
+    room = FactoryBot.create(:room)
+    item = FactoryBot.create(:item,
+      inventory_code: "#{pool.shortname}UP1",
+      leihs_model: model,
+      inventory_pool: pool,
+      owner: pool,
+      room: room)
+
+    visit "/inventory/#{pool.id}/items/review?ids=#{item.id.to_s.upcase}&mid=#{model.id}"
+
+    expect(page).to have_content("Summary", wait: 10)
+    expect(page).to have_content("Count")
+    expect(page).to have_content("1")
+    expect(page).to have_content(item.inventory_code)
+    expect(page).to have_no_content("Page Not Found")
+  end
+
+  scenario "batch create count input requires at least one" do
+    login(user)
+    click_on "Add inventory"
+    click_on "New item"
+
+    count_field = find_field("Create number of items")
+    expect(count_field[:min]).to eq("1")
+    expect(count_field[:max]).to eq("190")
+    expect(count_field.value).to eq("1")
   end
 
   scenario "duplicate serial number on review page can be overwritten" do

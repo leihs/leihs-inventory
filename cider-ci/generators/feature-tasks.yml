@@ -253,6 +253,16 @@
   environment_variables:
     FEATURE_NAME: "Batch create items 03"
     FEATURE: './spec/features/items/batch_create_spec.rb[1:3]'
+'./spec/features/items/batch_create_spec.rb[1:4]':
+  name: "Batch create items 04"
+  environment_variables:
+    FEATURE_NAME: "Batch create items 04"
+    FEATURE: './spec/features/items/batch_create_spec.rb[1:4]'
+'./spec/features/items/batch_create_spec.rb[1:5]':
+  name: "Batch create items 05"
+  environment_variables:
+    FEATURE_NAME: "Batch create items 05"
+    FEATURE: './spec/features/items/batch_create_spec.rb[1:5]'
 './spec/features/items/create_spec.rb[1:1]':
   name: "Create item 01"
   environment_variables:
@@ -318,6 +328,11 @@
   environment_variables:
     FEATURE_NAME: "Items Export 07"
     FEATURE: './spec/features/items/export_spec.rb[1:7]'
+'./spec/features/items/export_spec.rb[1:8]':
+  name: "Items Export 08"
+  environment_variables:
+    FEATURE_NAME: "Items Export 08"
+    FEATURE: './spec/features/items/export_spec.rb[1:8]'
 './spec/features/items/update_spec.rb[1:1]':
   name: "Update item 01"
   environment_variables:

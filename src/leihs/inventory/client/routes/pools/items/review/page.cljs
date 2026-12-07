@@ -68,21 +68,21 @@
 
                 ($ ItemSeparator)
 
-                ($ Item
-                   ($ ItemContent {:class-name "flex md:flex-row"}
-                      ($ :div {:class-name "w-32 text-muted-foreground"}
-                         (t "pool.items.review.summary.date"))
-                      ($ :div (t "intlDateTime" #js {:val (js/Date. (-> data first :created_at))}))))
+                (when-let [created-at (-> data first :created_at)]
+                  ($ Item
+                     ($ ItemContent {:class-name "flex md:flex-row"}
+                        ($ :div {:class-name "w-32 text-muted-foreground"}
+                           (t "pool.items.review.summary.date"))
+                        ($ :div (t "intlDateTime" #js {:val (js/Date. created-at)})))))
                 ($ ItemSeparator))
 
-             ;; Without ids=, Export would dump the whole pool (count 0).
              (when (pos? item-count)
                ($ Export {:class-name "mt-6 shadow-md"
                           :count item-count
-                          :url (str "/inventory/" pool-id "/items/?"
-                                    (->> data
-                                         (map #(str "ids=" (:id %)))
-                                         (str/join "&")))}))
+                          :url (->> data
+                                    (map #(str "ids=" (:id %)))
+                                    (str/join "&")
+                                    (str "/inventory/" pool-id "/items/?"))}))
 
              ($ Separator {:class-name "my-8"})
 

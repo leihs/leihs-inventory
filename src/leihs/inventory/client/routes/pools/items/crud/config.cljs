@@ -1,7 +1,8 @@
 (ns leihs.inventory.client.routes.pools.items.crud.config
   (:require
    ["zod" :as z]
-   [leihs.inventory.client.lib.utils :refer [cj]]))
+   [leihs.inventory.client.lib.utils :refer [cj]]
+   [leihs.inventory.shared.items :refer [max-batch-create-count]]))
 
 (def entities
   {:item
@@ -20,14 +21,13 @@
                          :required true
                          :default 1
                          :label ""
-                         ;; Cap keeps review/export `ids=` GET under ~8KB proxy limits.
                          :props {:type "number"
-                                 :min 0
-                                 :max 190
+                                 :min 1
+                                 :max max-batch-create-count
                                  :step 1}
                          :validator (-> (.. z -coerce (number))
-                                        (.min 0)
-                                        (.max 190)
+                                        (.min 1)
+                                        (.max max-batch-create-count)
                                         (.int))}]))}
 
    :package

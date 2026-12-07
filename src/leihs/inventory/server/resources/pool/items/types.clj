@@ -4,6 +4,7 @@
    [leihs.inventory.server.constants :refer [PROPERTIES_PREFIX]]
    [leihs.inventory.server.resources.types :refer [pagination]]
    [leihs.inventory.server.utils.schema :refer [Date NonBlankStr Price]]
+   [leihs.inventory.shared.items :refer [max-batch-create-count]]
    [schema.core :as s]))
 
 (s/defschema path-params {:pool_id s/Uuid})
@@ -84,12 +85,10 @@
   {(s/constrained s/Keyword
                   #(clj-str/starts-with? (name %) PROPERTIES_PREFIX)) s/Any})
 
-;; Keep batch-create `ids=` review/export URLs under common ~8KB proxy limits (~41B/id).
-(def ^:private max-batch-create-count 190)
 (def BatchCreateCount
   (s/constrained s/Int
                  #(and (pos-int? %) (<= % max-batch-create-count))
-                 'batch-create-count-1-to-190))
+                 'batch-create-count))
 
 (def post-request
   (merge {:model_id s/Uuid
