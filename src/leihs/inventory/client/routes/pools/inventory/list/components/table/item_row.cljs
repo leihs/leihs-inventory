@@ -28,8 +28,8 @@
                  ;; checks if next sibling is a model or package row and applies drop shadow to them
                  (str
                   "[&>*]:px2 [&>*]:py-1 "
-                  "[&+tr[data-row=model]]:shadow-[0_-0.5px_0_hsl(var(--shadow)),0_-4px_4px_-2px_hsl(var(--shadow))] "
-                  "[&+tr[data-row=package]]:shadow-[0_-0.5px_0_hsl(var(--shadow)),0_-4px_4px_-2px_hsl(var(--shadow))] "
+                  "[&+tr[data-row=model]>td]:shadow-[0_-0.5px_0_hsl(var(--shadow)),0_-4px_4px_-2px_hsl(var(--shadow))] "
+                  "[&+tr[data-row=package]>td]:shadow-[0_-0.5px_0_hsl(var(--shadow)),0_-4px_4px_-2px_hsl(var(--shadow))] "
                   "bg-secondary/25")}
 
        ($ TableCell)

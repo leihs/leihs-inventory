@@ -61,8 +61,8 @@
                                    ;; item -> inset shadow
                                    ;; model -> dropshadow
                                    "[&>*]:px2 [&>*]:py-1 "
-                                   "[&+tr[data-row=item]]:shadow-[0_-0.5px_0_hsl(var(--shadow)),inset_0_4px_4px_-2px_hsl(var(--shadow))] "
-                                   "[&+tr[data-row=model]]:shadow-[0_-0.5px_0_hsl(var(--shadow)),0_-4px_4px_-2px_hsl(var(--shadow))] "
+                                   "[&+tr[data-row=item]>td]:shadow-[0_-0.5px_0_hsl(var(--shadow)),inset_0_4px_4px_-2px_hsl(var(--shadow))] "
+                                   "[&+tr[data-row=model]>td]:shadow-[0_-0.5px_0_hsl(var(--shadow)),0_-4px_4px_-2px_hsl(var(--shadow))] "
                                    "bg-secondary/50")
                       :on-expand handle-expand
                       :subrows (when (and result (= (:status result) 200))

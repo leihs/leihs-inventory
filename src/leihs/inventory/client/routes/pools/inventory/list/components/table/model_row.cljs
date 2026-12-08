@@ -65,8 +65,8 @@
                       :data-row "model"
                       :subrow-count (:items_quantity model)
                       :class-name (str
-                                   "[&+tr[data-row='item']]:shadow-[0_-0.5px_0_hsl(var(--shadow)),inset_0_4px_4px_-2px_hsl(var(--shadow))] "
-                                   "[&+tr[data-row='package']]:shadow-[0_-0.5px_0_hsl(var(--shadow)),inset_0_4px_4px_-2px_hsl(var(--shadow))] "
+                                   "[&+tr[data-row='item']>td]:shadow-[0_-0.5px_0_hsl(var(--shadow)),inset_0_4px_4px_-2px_hsl(var(--shadow))] "
+                                   "[&+tr[data-row='package']>td]:shadow-[0_-0.5px_0_hsl(var(--shadow)),inset_0_4px_4px_-2px_hsl(var(--shadow))] "
                                    (if result "bg-secondary/75 " " ")
                                    class-name)
                       :on-expand handle-expand
