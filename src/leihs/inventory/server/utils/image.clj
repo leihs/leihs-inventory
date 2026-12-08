@@ -2,7 +2,7 @@
   "Image processing utilities for upload handling."
   (:require
    [clojure.string :as str]
-   [leihs.inventory.server.resources.pool.attachments.constants :refer [config-get]])
+   [leihs.inventory.server.utils.upload :refer [config-get]])
   (:import
    [java.io ByteArrayOutputStream File FileInputStream]
    [java.util Base64]

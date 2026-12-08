@@ -46,6 +46,20 @@ feature "Delete option", type: :feature do
     expect(page).not_to have_content "#{product} #{version}"
   end
 
+  scenario "cancel returns to option form" do
+    login(user)
+    visit "/inventory/#{pool.id}/options/#{@option.id}"
+    click_on "submit-dropdown"
+    click_on "Delete"
+    within "[role='alertdialog']" do
+      click_link "Cancel"
+    end
+
+    expect(page).to have_current_path("/inventory/#{pool.id}/options/#{@option.id}")
+    assert_field("Product", product)
+    expect(Option.find(id: @option.id)).to be
+  end
+
   scenario "forbidden" do
     FactoryBot.create(:reservation, option: @option)
     login(user)

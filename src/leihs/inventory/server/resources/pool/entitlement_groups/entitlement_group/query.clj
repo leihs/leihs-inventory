@@ -4,8 +4,8 @@
    [honey.sql :refer [format] :rename {format sql-format}]
    [honey.sql.helpers :as sql]
    [leihs.inventory.server.resources.pool.entitlement-groups.common :refer [fetch-entitlements]]
-   [leihs.inventory.server.resources.pool.models.common :refer [fetch-thumbnails-for-ids
-                                                                model->enrich-with-image-attr]]
+   [leihs.inventory.server.resources.pool.images.shared :refer [enrich-with-image-url
+                                                                fetch-thumbnails-for-ids]]
    [leihs.inventory.server.utils.converter :refer [to-uuid]]
    [leihs.inventory.server.utils.request :refer [path-params]]
    [next.jdbc :as jdbc]
@@ -150,7 +150,7 @@
      (when (seq model-ids)
        (let [models-with-images (->> models
                                      (fetch-thumbnails-for-ids tx)
-                                     (map (model->enrich-with-image-attr pool-id)))
+                                     (map (enrich-with-image-url pool-id)))
              model-ids (to-uuid model-ids)
              allocation-data (select-entitlements-with-item-count tx pool-id model-ids entitlement-group-id)
              allocation-map (->> allocation-data

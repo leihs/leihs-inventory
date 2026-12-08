@@ -19,6 +19,11 @@ FactoryBot.define do
       target_id { target&.id || create(:leihs_model).id }
     end
 
+    trait :for_option do
+      target_type { "Option" }
+      target_id { target&.id || create(:option).id }
+    end
+
     trait :for_category do
       target_type { "ModelGroup" }
       target_id { target&.id || create(:category).id }

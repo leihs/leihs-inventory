@@ -809,6 +809,14 @@
             "label": "Prix"
           }
         }
+      },
+      "images": {
+        "title": "Images",
+        "blocks": {
+          "images": {
+            "label": "Images"
+          }
+        }
       }
     },
     "model": {

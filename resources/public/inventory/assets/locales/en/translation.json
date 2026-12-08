@@ -795,6 +795,14 @@
             "label": "Price"
           }
         }
+      },
+      "images": {
+        "title": "Images",
+        "blocks": {
+          "images": {
+            "label": "Images"
+          }
+        }
       }
     },
     "model": {

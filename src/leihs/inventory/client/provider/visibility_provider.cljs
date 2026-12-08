@@ -59,6 +59,14 @@
        {:value ctx-value}
        children)))
 
+(defn- use-visibility-context
+  "Returns the visibility context; warns when used outside VisibilityProvider."
+  []
+  (let [ctx (useContext visibility-context)]
+    (when-not ctx
+      (js/console.warn "use-field-visibility must be used within VisibilityProvider"))
+    ctx))
+
 (defn use-field-visibility
   "Centralized visibility checking for a field block.
    Handles all visibility logic including:
@@ -72,10 +80,7 @@
              :values-dependency map or nil
              :watched-dependency-value any (for values-url construction)}"
   [block]
-  (let [ctx (useContext visibility-context)
-        _ (when-not ctx
-            (js/console.warn "use-field-visibility must be used within VisibilityProvider"))
-        {:keys [form rendered-fields register-field unregister-field]} ctx
+  (let [{:keys [form rendered-fields register-field unregister-field]} (use-visibility-context)
 
         control (.-control form)
         visibility (:visibility-dependency block)

@@ -1,10 +1,10 @@
 (ns leihs.inventory.server.resources.pool.models.model.images.routes
   (:require
    [clojure.string :as str]
-   [leihs.inventory.server.resources.pool.attachments.constants :refer [config-get]]
+   [leihs.inventory.server.resources.pool.images.types :refer [get-images-response]]
    [leihs.inventory.server.resources.pool.models.model.images.main :as images]
-   [leihs.inventory.server.resources.pool.models.model.images.types :refer [get-images-response
-                                                                            post-response]]
+   [leihs.inventory.server.resources.pool.models.model.images.types :refer [post-response]]
+   [leihs.inventory.server.utils.upload :refer [config-get]]
    [reitit.coercion.schema]
    [ring.middleware.accept]
    [schema.core :as s]))

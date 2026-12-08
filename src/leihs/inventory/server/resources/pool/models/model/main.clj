@@ -8,12 +8,10 @@
    [leihs.inventory.server.resources.pool.common :refer [fetch-attachments
                                                          is-deletable?
                                                          select-entries]]
+   [leihs.inventory.server.resources.pool.images.shared :refer [enrich-with-image-url
+                                                                fetch-image-attributes
+                                                                fetch-thumbnails-for-ids]]
    [leihs.inventory.server.resources.pool.models.basic-coercion :as co]
-   [leihs.inventory.server.resources.pool.models.common :refer [fetch-thumbnails-for-ids
-                                                                filter-and-coerce-by-spec
-                                                                filter-map-by-spec
-                                                                model->enrich-with-image-attr
-                                                                remove-nil-values]]
    [leihs.inventory.server.resources.pool.models.model.common-model-form :refer [extract-model-form-data
                                                                                  filter-response
                                                                                  process-accessories
@@ -21,6 +19,9 @@
                                                                                  process-compatibles
                                                                                  process-entitlements
                                                                                  process-properties]]
+   [leihs.inventory.server.utils.filter-keys :refer [filter-and-coerce-by-spec
+                                                     filter-map-by-spec
+                                                     remove-nil-values]]
    [leihs.inventory.server.utils.transform :refer [to-uuid]]
    [next.jdbc :as jdbc]
    [ring.util.response :refer [bad-request not-found response status]]))
@@ -31,28 +32,6 @@
 
 (defn is-model-deletable? [tx model-id]
   (is-deletable? tx :models model-id))
-
-(defn fetch-image-attributes [tx model-id pool-id]
-  (let [query (-> (sql/select
-                   :i.id
-                   :i.filename
-                   :i.content_type
-                   [[:case
-                     [:= :m.cover_image_id :i.id] true
-                     :else false]
-                    :is_cover])
-                  (sql/from [:models :m])
-                  (sql/right-join [:images :i] [:= :i.target_id :m.id])
-                  (sql/where [:and [:= :m.id model-id] [:= :i.thumbnail false]])
-                  sql-format)
-        images (jdbc/execute! tx query)
-        images-with-urls (mapv (fn [{:keys [id] :as row}]
-                                 (assoc row
-                                        :content_type (:content_type row)
-                                        :url (str "/inventory/" pool-id "/models/" model-id "/images/" id)))
-                               images)
-        filtered-images (filter-and-coerce-by-spec images-with-urls ::co/image)]
-    filtered-images))
 
 (defn fetch-accessories [tx model-id]
   (let [query (-> (sql/select :a.id :a.name)
@@ -78,7 +57,7 @@
         models (jdbc/execute! tx query)
         models (->> models
                     (fetch-thumbnails-for-ids tx)
-                    (map (model->enrich-with-image-attr pool-id)))
+                    (map (enrich-with-image-url pool-id)))
         models (mapv #(filter-map-by-spec % ::co/compatible) models)]
     models))
 
@@ -131,7 +110,8 @@
                           sql-format)
           model-result (jdbc/execute-one! tx model-query)
           attachments (fetch-attachments tx model-id pool-id)
-          image-attributes (fetch-image-attributes tx model-id pool-id)
+          image-attributes (fetch-image-attributes tx {:table :models :segment "models"}
+                                                   model-id pool-id)
           accessories (fetch-accessories tx model-id)
           compatibles (fetch-compatibles tx model-id pool-id)
           properties (fetch-properties tx model-id)
@@ -239,22 +219,22 @@
                   (jdbc/execute! tx (-> (sql/delete-from :models)
                                         (sql/where [:= :id model-id])
                                         (sql/returning :*)
-                                        sql-format))
+                                        sql-format))]
 
-                  _ (db-operation tx :delete :images [:= :target_id model-id])
+              (db-operation tx :delete :images [:= :target_id model-id])
 
-                  remaining-attachments (db-operation tx :select :attachments [:= :model_id model-id])
-                  remaining-images (db-operation tx :select :images [:= :target_id model-id])
-                  result {:deleted_attachments (remove-nil-values (filter-keys attachments [:id :model_id :filename :size]))
-                          :deleted_images (remove-nil-values (filter-keys images [:id :target_id :filename :size :thumbnail]))
-                          :deleted_model (remove-nil-values (filter-keys deleted-model [:id :product :manufacturer]))
-                          :deleted_model_compatibles deleted-model-compatible}]
+              (let [remaining-attachments (db-operation tx :select :attachments [:= :model_id model-id])
+                    remaining-images (db-operation tx :select :images [:= :target_id model-id])
+                    result {:deleted_attachments (remove-nil-values (filter-keys attachments [:id :model_id :filename :size]))
+                            :deleted_images (remove-nil-values (filter-keys images [:id :target_id :filename :size :thumbnail]))
+                            :deleted_model (remove-nil-values (filter-keys deleted-model [:id :product :manufacturer]))
+                            :deleted_model_compatibles deleted-model-compatible}]
 
-              (if (or (seq remaining-attachments) (seq remaining-images))
-                (throw (ex-info "Referenced attachments or images still exist" {:status 409}))
-                (if (= 1 (count deleted-model))
-                  (response result)
-                  (throw (ex-info "Failed to delete model" {:status 409})))))
+                (if (or (seq remaining-attachments) (seq remaining-images))
+                  (throw (ex-info "Referenced attachments or images still exist" {:status 409}))
+                  (if (= 1 (count deleted-model))
+                    (response result)
+                    (throw (ex-info "Failed to delete model" {:status 409}))))))
 
             (throw (ex-info "Referenced items exist" {:status 409}))))))
 

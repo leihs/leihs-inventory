@@ -3,8 +3,8 @@
    [clojure.set :refer [rename-keys]]
    [honey.sql :refer [format] :as sq :rename {format sql-format}]
    [honey.sql.helpers :as sql]
-   [leihs.inventory.server.resources.pool.models.common :refer [fetch-thumbnails-for-ids
-                                                                model->enrich-with-image-attr]]
+   [leihs.inventory.server.resources.pool.images.shared :refer [enrich-with-image-url
+                                                                fetch-thumbnails-for-ids]]
    [next.jdbc :as jdbc]
    [taoensso.timbre :refer [debug warn]]))
 
@@ -68,8 +68,8 @@
                                (sql/returning :*)
                                sql-format))
       1 (first rows)
-      (do ((warn (format "Found %d entries for pool-id=%s template-id=%s"
-                         (count rows) pool-id template-id)))
+      (do (warn (format "Found %d entries for pool-id=%s template-id=%s"
+                        (count rows) pool-id template-id))
           (first rows)))))
 
 (defn process-create-template-models [tx entries-to-insert template-id pool-id]
@@ -125,7 +125,7 @@
                          first)
              models (->> (:models result)
                          (fetch-thumbnails-for-ids tx)
-                         (map (model->enrich-with-image-attr pool-id)))]
+                         (map (enrich-with-image-url pool-id)))]
          (-> result
              (assoc :id template-id :models (vec models))))))))
 

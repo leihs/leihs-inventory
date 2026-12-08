@@ -76,6 +76,39 @@ feature "Update option", type: :feature do
     assert_field("Price", format_price_display(price_new))
   end
 
+  scenario "updates images" do
+    option = Option.find(inventory_code: inventory_code_old)
+    image_1 = FactoryBot.create(:image, :for_option,
+      target: option,
+      real_filename: "anon.jpg")
+    FactoryBot.create(:image, :for_option,
+      target: option,
+      real_filename: "lisp-machine.jpg")
+    option.update(cover_image_id: image_1.id)
+
+    login(user)
+    visit "/inventory/#{pool.id}/options/#{option.id}"
+
+    within id: "pool.option.images.title" do
+      assert_checked find("tr", text: "anon.jpg").find("button[role='radio']")
+      find("tr", text: "anon.jpg").all("button").last.click
+      find("tr", text: "lisp-machine.jpg").find("button[role='radio']").click
+      find("input[type='file']", visible: false).attach_file "./spec/files/sap.png"
+    end
+
+    click_on "Save"
+    expect_toast("Option successfully saved")
+    expect(page).to have_content "Inventory List"
+
+    visit "/inventory/#{pool.id}/options/#{option.id}"
+
+    within id: "pool.option.images.title" do
+      expect(page).not_to have_selector("tr", text: "anon.jpg")
+      find("tr", text: "sap.png")
+      assert_checked find("tr", text: "lisp-machine.jpg").find("button[role='radio']")
+    end
+  end
+
   context "price field formatting" do
     before do
       login(user)

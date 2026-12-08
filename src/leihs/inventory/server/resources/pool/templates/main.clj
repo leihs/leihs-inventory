@@ -5,12 +5,12 @@
    [honey.sql.helpers :as sql]
    [leihs.inventory.server.middlewares.debug :refer [log-by-severity]]
    [leihs.inventory.server.middlewares.exception-handler :refer [exception-handler]]
-   [leihs.inventory.server.resources.pool.models.common :refer [filter-and-coerce-by-spec]]
    [leihs.inventory.server.resources.pool.templates.common :refer [analyze-datasets
                                                                    case-condition
                                                                    fetch-template-with-models!
                                                                    process-create-template-models]]
    [leihs.inventory.server.resources.pool.templates.types :as types]
+   [leihs.inventory.server.utils.filter-keys :refer [filter-and-coerce-by-spec]]
    [leihs.inventory.server.utils.pagination :refer [create-pagination-response]]
    [leihs.inventory.server.utils.transform :refer [to-uuid]]
    [next.jdbc :as jdbc]

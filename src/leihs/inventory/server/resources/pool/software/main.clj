@@ -7,8 +7,8 @@
    [leihs.inventory.server.middlewares.exception-handler :refer [exception-handler]]
    [leihs.inventory.server.resources.pool.common :refer [fetch-attachments
                                                          str-to-bool]]
-   [leihs.inventory.server.resources.pool.models.common :refer [fetch-thumbnails-for-ids
-                                                                model->enrich-with-image-attr]]
+   [leihs.inventory.server.resources.pool.images.shared :refer [enrich-with-image-url
+                                                                fetch-thumbnails-for-ids]]
    [leihs.inventory.server.resources.pool.models.helper :refer [normalize-model-data]]
    [leihs.inventory.server.resources.pool.software.common :as sw-common]
    [leihs.inventory.server.resources.pool.software.types :as types]
@@ -62,7 +62,7 @@
           post-fnc (fn [models]
                      (->> models
                           (fetch-thumbnails-for-ids tx)
-                          (map (model->enrich-with-image-attr pool-id))
+                          (map (enrich-with-image-url pool-id))
                           sw-common/sanitize-many))]
 
       (response (create-pagination-response request base-query nil post-fnc)))

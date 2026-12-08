@@ -108,8 +108,8 @@
      :body html}))
 
 (defn post-sign-out [request]
-  (let [params (-> request
-                   convert-params
-                   (assoc-in [:accept :mime] :html))
-        _ (so/routes params)]
-    {:status 302, :headers {"Location" "/inventory/"}}))
+  (-> request
+      convert-params
+      (assoc-in [:accept :mime] :html)
+      so/routes)
+  {:status 302, :headers {"Location" "/inventory/"}})

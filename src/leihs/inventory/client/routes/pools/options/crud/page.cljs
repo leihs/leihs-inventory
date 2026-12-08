@@ -58,8 +58,11 @@
         {:keys [data]} (useLoaderData)
         form (useForm #js {:resolver (zodResolver schema)
                            :defaultValues (if is-edit
-                                            (cj (form-helper/replace-nil-values
-                                                 (merge default-values (jc data))))
+                                            (fn []
+                                              (-> default-values
+                                                  (merge (jc data))
+                                                  form-helper/replace-nil-values
+                                                  (form-helper/process-files :images)))
                                             (cj default-values))})
 
         is-loading (.. form -formState -isLoading)
@@ -103,11 +106,18 @@
         on-submit (fn [submit-data event]
                     (go
                       (let [pool-id (aget params "pool-id")
+                            form-images (:images (jc submit-data))
+                            new-images (filter #(nil? (:id %)) form-images)
+                            images-to-delete (when is-edit
+                                               (->> (:images data)
+                                                    (map :id)
+                                                    (remove (set (map :id form-images)))))
+                            option-data (cj (dissoc (jc submit-data) :images))
 
                             option-res (if is-create
                                          (<p! (-> http-client
                                                   (.post (str "/inventory/" pool-id "/options/")
-                                                         (js/JSON.stringify (cj submit-data)))
+                                                         (js/JSON.stringify option-data))
 
                                                   (.then (fn [res]
                                                            {:status (.. res -status)
@@ -118,7 +128,7 @@
                                          (<p! (let [option-id (aget params "option-id")]
                                                 (-> http-client
                                                     (.put (str "/inventory/" pool-id "/options/" option-id)
-                                                          (js/JSON.stringify (cj submit-data))
+                                                          (js/JSON.stringify option-data)
                                                           (cj {:cache
                                                                {:update {(keyword option-id) "delete"}}}))
                                                     (.then (fn [res]
@@ -131,8 +141,30 @@
                         (if (not= (:status option-res) 200)
                           (errors/toast-error! t option-res [(str "pool.option." (if is-create "create" "edit") "." (:status option-res))])
 
-                          (do
-                            ;; patch cover-image when needed
+                          (let [option-id (:id option-res)
+                                images-path (str "/inventory/" pool-id "/options/" option-id "/images/")
+                                uploaded-cover-id (atom nil)]
+
+                            (doseq [image-id images-to-delete]
+                              (<p! (.delete http-client (str images-path image-id))))
+
+                            (doseq [{:keys [file is_cover]} new-images]
+                              (let [binary-data (<p! (.. file (arrayBuffer)))
+                                    image-res (<p! (-> http-client
+                                                       (.post images-path
+                                                              binary-data
+                                                              (cj {:headers {"Content-Type" (.-type file)
+                                                                             "X-Filename" (.-name file)}}))
+                                                       (.then #(.-data %))))]
+                                (when is_cover
+                                  (reset! uploaded-cover-id (.. image-res -image -id)))))
+
+                            (when-let [cover-id (or (:id (first (filter :is_cover form-images)))
+                                                    @uploaded-cover-id)]
+                              (<p! (.patch http-client
+                                           (str "/inventory/" pool-id "/options/" option-id)
+                                           (js/JSON.stringify (cj {:is_cover cover-id})))))
+
                             (if is-create
                               (.. toast (success (t "pool.option.create.success")))
                               (.. toast (success (t "pool.option.edit.success"))))
@@ -238,7 +270,7 @@
                                                    :onClick handle-delete}
                                 (t "pool.option.delete.confirm"))
                              ($ AlertDialogCancel
-                                ($ Link {:to (router/generatePath "/inventory/:pool-id/models/:option-id" params)
+                                ($ Link {:to (router/generatePath "/inventory/:pool-id/options/:option-id" params)
                                          :state state}
 
                                    (t "pool.option.delete.cancel"))))))))))))))

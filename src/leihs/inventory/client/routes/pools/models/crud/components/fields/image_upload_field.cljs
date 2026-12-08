@@ -16,6 +16,13 @@
   (vec (concat (subvec vector 0 index)
                (subvec vector (inc index)))))
 
+(defn ensure-cover
+  "Marks the first image as cover when images exist and none is marked."
+  [images]
+  (if (or (empty? images) (some :is_cover images))
+    images
+    (assoc-in images [0 :is_cover] true)))
+
 (defui ImageUploadField [{:keys [form block]}]
   (let [set-value (aget form "setValue")
         get-values (aget form "getValues")
@@ -24,7 +31,7 @@
 
         [images set-images!] (uix.core/use-state [])
         [error set-error!] (uix.core/use-state nil)
-        [cover-index set-cover-index!] (uix.core/use-state nil)
+        cover-index (first (keep-indexed #(when (:is_cover %2) %1) images))
 
         handle-drop (fn [files rejections _event]
                       (if (seq rejections)
@@ -33,37 +40,30 @@
 
                       (set-images!
                        (fn [prev]
-                         (vec (concat prev
-                                      (map (fn [file]
-                                             {:id nil
-                                              :file file
-                                              :is_cover false})
-                                           files))))))
+                         (->> files
+                              (map (fn [file]
+                                     {:id nil
+                                      :file file
+                                      :is_cover false}))
+                              (concat prev)
+                              vec
+                              ensure-cover))))
 
         handle-delete (fn [index]
-                        ;; reset cover image id when deleted
-                        (when (= index cover-index)
-                          (set-cover-index! nil))
-
-                        ;; remove file by index on delete
                         (set-images!
-                         (fn [prev] (delete-by-index index prev))))
+                         #(ensure-cover (delete-by-index index %))))
 
         handle-cover (fn [index]
-                       (set-cover-index! index)
                        (set-images! #(vec (map-indexed
                                            (fn [i attrs]
-                                             (if (= i index)
-                                               (assoc attrs :is_cover true)
-                                               (assoc attrs :is_cover false)))
+                                             (assoc attrs :is_cover (= i index)))
                                            %))))]
 
     (uix/use-effect
      (fn []
        (let [imgs (jc (get-values "images"))]
          (when (seq imgs)
-           (set-cover-index! (first (keep-indexed #(when (:is_cover %2) %1) imgs)))
-           (set-images! imgs))))
+           (set-images! (ensure-cover (vec imgs))))))
      [get-values])
 
     (uix/use-effect

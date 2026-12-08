@@ -1,7 +1,7 @@
 (ns leihs.inventory.server.resources.pool.models.model.images.image.thumbnail.routes
   (:require
    [clojure.set]
-   [leihs.inventory.server.resources.pool.models.model.images.image.constants :refer [ALLOWED_IMAGE_CONTENT_TYPES]]
+   [leihs.inventory.server.resources.pool.images.constants :refer [ALLOWED_IMAGE_CONTENT_TYPES]]
    [leihs.inventory.server.resources.pool.models.model.images.image.thumbnail.main :as image-thumbnail]
    [reitit.coercion.schema]
    [reitit.coercion.spec]
