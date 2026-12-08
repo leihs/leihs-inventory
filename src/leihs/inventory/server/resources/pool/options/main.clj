@@ -6,9 +6,9 @@
    [leihs.inventory.server.middlewares.debug :refer [log-by-severity]]
    [leihs.inventory.server.middlewares.exception-handler :refer [exception-handler]]
    [leihs.inventory.server.resources.pool.cast-helper :refer [parse-to-bigdecimal-or-nil]]
-   [leihs.inventory.server.resources.pool.models.common :refer [filter-and-coerce-by-spec
-                                                                filter-map-by-spec]]
    [leihs.inventory.server.resources.pool.options.types :as ty]
+   [leihs.inventory.server.utils.filter-keys :refer [filter-and-coerce-by-spec
+                                                     filter-map-by-spec]]
    [leihs.inventory.server.utils.pagination :refer [create-pagination-response]]
    [leihs.inventory.server.utils.transform :refer [blank-strings-to-nil to-uuid]]
    [next.jdbc :as jdbc]

@@ -1,9 +1,12 @@
 (ns leihs.inventory.server.resources.pool.options.option.routes
   (:require
    [leihs.inventory.server.resources.pool.options.option.main :as option]
+   [leihs.inventory.server.resources.pool.options.option.types :refer [patch-response]]
    [leihs.inventory.server.resources.pool.options.types :refer [response-option-object]]
+   [reitit.coercion.schema]
    [reitit.coercion.spec :as spec]
-   [ring.middleware.accept]))
+   [ring.middleware.accept]
+   [schema.core :as s]))
 
 (defn routes []
   ["/options/:option_id"
@@ -29,6 +32,19 @@
                            :body response-option-object}
                       404 {:description "Not Found"}
                       500 {:description "Internal Server Error"}}}
+
+    :patch {:accept "application/json"
+            :description "Sets cover image of option"
+            :coercion reitit.coercion.schema/coercion
+            :produces ["application/json"]
+            :parameters {:path {:pool_id s/Uuid
+                                :option_id s/Uuid}
+                         :body {:is_cover s/Uuid}}
+            :handler option/patch-resource
+            :responses {200 {:description "OK"
+                             :body patch-response}
+                        404 {:description "Not Found"}
+                        500 {:description "Internal Server Error"}}}
 
     :delete {:accept "application/json"
              :coercion spec/coercion

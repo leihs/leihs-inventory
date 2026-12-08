@@ -3,7 +3,7 @@
    [honey.sql :refer [format] :rename {format sql-format}]
    [honey.sql.helpers :as sql]
    [leihs.inventory.server.resources.pool.models.basic-coercion :as co]
-   [leihs.inventory.server.resources.pool.models.common :refer [filter-and-coerce-by-spec]]
+   [leihs.inventory.server.utils.filter-keys :refer [filter-and-coerce-by-spec]]
    [next.jdbc :as jdbc]))
 
 (defn str-to-bool

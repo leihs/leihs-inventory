@@ -6,10 +6,11 @@
    [honey.sql.helpers :as sql]
    [leihs.inventory.server.middlewares.debug :refer [log-by-severity]]
    [leihs.inventory.server.middlewares.exception-handler :refer [exception-handler]]
-   [leihs.inventory.server.resources.pool.attachments.constants :refer [config-get CONTENT_DISPOSITION_INLINE_FORMATS]]
+   [leihs.inventory.server.resources.pool.attachments.constants :refer [CONTENT_DISPOSITION_INLINE_FORMATS]]
    [leihs.inventory.server.utils.image :refer [file-to-base64]]
    [leihs.inventory.server.utils.pagination :refer [create-pagination-response]]
    [leihs.inventory.server.utils.request :refer [path-params]]
+   [leihs.inventory.server.utils.upload :refer [config-get sanitize-filename]]
    [next.jdbc :as jdbc]
    [ring.util.response :as response :refer [bad-request response status]])
   (:import
@@ -17,7 +18,7 @@
 
 (def ERROR_GET_ATTACHMENT "Failed to get attachment")
 
-(defn get-resource [request]
+(defn get-attachment [request]
   (try
     (let [tx (:tx request)
           id (-> request path-params :attachment_id)
@@ -64,7 +65,7 @@
       (log-by-severity ERROR_GET_ATTACHMENT e)
       (exception-handler request ERROR_GET_ATTACHMENT e))))
 
-(defn delete-resource [{:keys [tx] :as request}]
+(defn delete-attachment [{:keys [tx] :as request}]
   (let [{:keys [attachment_id]} (path-params request)
         res (jdbc/execute-one! tx
                                (-> (sql/delete-from :attachments)
@@ -77,9 +78,6 @@
 (def ERROR_UPLOAD_ATTACHMENT "Failed to upload attachment")
 (def ERROR_GET_ATTACHMENTS "Failed to fetch thumbnails")
 
-(defn sanitize-filename [filename]
-  (str/replace filename #"[^a-zA-Z0-9_.-]" "_"))
-
 (defn filter-keys [m keys-to-keep]
   (select-keys m keys-to-keep))
 
@@ -89,7 +87,7 @@
 (defn attachment-response-format [s]
   (sql/returning s :id :filename :content_type :size :model_id :item_id))
 
-(defn post-resource [request]
+(defn upload-attachment [request]
   (try
     (let [{{:keys [item_id model_id]} :path} (:parameters request)
           body-stream (:body request)
@@ -126,7 +124,7 @@
       (log-by-severity ERROR_UPLOAD_ATTACHMENT e)
       (exception-handler request ERROR_UPLOAD_ATTACHMENT e))))
 
-(defn index-resources [request]
+(defn index-attachments [request]
   (try
     (let [item-id (-> request path-params :item_id)
           model-id (-> request path-params :model_id)

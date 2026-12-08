@@ -6,6 +6,7 @@
    [leihs.inventory.server.constants :refer [ACCEPT-CSV ACCEPT-EXCEL GENERAL_BUILDING_UUID]]
    [leihs.inventory.server.middlewares.debug :refer [log-by-severity]]
    [leihs.inventory.server.middlewares.exception-handler :refer [exception-handler]]
+   [leihs.inventory.server.resources.pool.images.shared :refer [fetch-thumbnails-for-ids]]
    [leihs.inventory.server.resources.pool.inventory-code :as inv-code]
    [leihs.inventory.server.resources.pool.items.export :as items-export]
    [leihs.inventory.server.resources.pool.items.fields-shared :refer [coerce-field-values
@@ -18,7 +19,6 @@
    [leihs.inventory.server.resources.pool.items.shared :as items-shared]
    [leihs.inventory.server.resources.pool.items.types :as types]
    [leihs.inventory.server.resources.pool.list.search :refer [with-search]]
-   [leihs.inventory.server.resources.pool.models.common :refer [fetch-thumbnails-for-ids]]
    [leihs.inventory.server.utils.export :as export]
    [leihs.inventory.server.utils.pagination :refer [create-pagination-response]]
    [leihs.inventory.server.utils.pick-fields :refer [pick-fields]]

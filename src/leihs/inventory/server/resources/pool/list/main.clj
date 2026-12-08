@@ -5,6 +5,8 @@
    [honey.sql.helpers :as sql]
    [leihs.core.core :refer [presence]]
    [leihs.inventory.server.constants :refer [ACCEPT-CSV ACCEPT-EXCEL]]
+   [leihs.inventory.server.resources.pool.images.shared :refer [enrich-with-image-url
+                                                                fetch-thumbnails-for-ids]]
    [leihs.inventory.server.resources.pool.list.export :as list-export]
    [leihs.inventory.server.resources.pool.list.queries :refer [base-inventory-query
                                                                filter-by-type
@@ -13,8 +15,6 @@
                                                                with-items
                                                                without-items]]
    [leihs.inventory.server.resources.pool.list.search :refer [with-search-inventory]]
-   [leihs.inventory.server.resources.pool.models.common :refer [fetch-thumbnails-for-ids
-                                                                model->enrich-with-image-attr]]
    [leihs.inventory.server.utils.export :as export]
    [leihs.inventory.server.utils.pagination :refer [create-pagination-response]]
    [leihs.inventory.server.utils.request :refer [path-params query-params]]
@@ -140,7 +140,7 @@
             post-fnc (fn [models]
                        (->> models
                             (fetch-thumbnails-for-ids tx)
-                            (map (model->enrich-with-image-attr pool-id))
+                            (map (enrich-with-image-url pool-id))
                             (map to-nested-image)))]
         (-> request
             (create-pagination-response query-with-models nil post-fnc)

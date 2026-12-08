@@ -88,7 +88,6 @@
         initial-fields (->> (.getAll search-params "field")
                             (map reader/read-string)
                             vec)
-        _ (reset! current-field-names-ref (mapv :name initial-fields))
 
         export-url (fn []
                      (let [base-url (str "/inventory/" pool-id "/items/")]
@@ -173,6 +172,8 @@
                       (reset)
                       (js/console.warn "Form validation failed with errors:" (cj errors)))
                     [t clear! reset])]
+
+    (reset! current-field-names-ref (mapv :name initial-fields))
 
     (uix/use-effect
      (fn []

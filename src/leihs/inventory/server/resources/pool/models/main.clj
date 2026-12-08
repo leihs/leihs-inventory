@@ -7,16 +7,16 @@
    [leihs.inventory.server.middlewares.debug :refer [log-by-severity]]
    [leihs.inventory.server.middlewares.exception-handler :refer [exception-handler]]
    [leihs.inventory.server.resources.pool.entitlement-groups.entitlement-group.query :refer [select-allocations]]
+   [leihs.inventory.server.resources.pool.images.shared :refer [enrich-with-image-url
+                                                                fetch-thumbnails-for-ids]]
    [leihs.inventory.server.resources.pool.list.search :refer [make-multi-term-clause]]
-   [leihs.inventory.server.resources.pool.models.common :refer [fetch-thumbnails-for-ids
-                                                                filter-map-by-spec
-                                                                model->enrich-with-image-attr]]
    [leihs.inventory.server.resources.pool.models.model.common-model-form :refer [extract-model-form-data
                                                                                  process-accessories
                                                                                  process-categories
                                                                                  process-compatibles
                                                                                  process-entitlements
                                                                                  process-properties]]
+   [leihs.inventory.server.utils.filter-keys :refer [filter-map-by-spec]]
    [leihs.inventory.server.utils.pagination :refer [create-pagination-response]]
    [leihs.inventory.server.utils.request :refer [path-params query-params]]
    [leihs.inventory.server.utils.transform :refer [merge-by-id to-uuid]]
@@ -83,7 +83,7 @@
                                       ensure-entitled-in-groups-default-value)]
                        (->> models
                             (fetch-thumbnails-for-ids tx)
-                            (map (model->enrich-with-image-attr pool-id)))))]
+                            (map (enrich-with-image-url pool-id)))))]
 
       (response (create-pagination-response request base-query nil post-fnc)))
 

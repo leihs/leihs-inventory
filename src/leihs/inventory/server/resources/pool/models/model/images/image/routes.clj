@@ -1,11 +1,10 @@
 (ns leihs.inventory.server.resources.pool.models.model.images.image.routes
   (:require
    [clojure.set]
-   [leihs.inventory.server.resources.pool.models.model.images.image.constants :refer [ALLOWED_IMAGE_CONTENT_TYPES]]
+   [leihs.inventory.server.resources.pool.images.constants :refer [ALLOWED_IMAGE_CONTENT_TYPES]]
+   [leihs.inventory.server.resources.pool.images.types :refer [delete-response
+                                                               error-message-structure]]
    [leihs.inventory.server.resources.pool.models.model.images.image.main :as image]
-   [leihs.inventory.server.resources.pool.models.model.images.image.types :refer [delete-response
-                                                                                  error-message-structure
-                                                                                  image]]
    [reitit.coercion.schema]
    [reitit.coercion.spec]
    [ring.middleware.accept]

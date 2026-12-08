@@ -54,6 +54,12 @@ describe "Inventory API Endpoints - Image Handling" do
         expect(resp.status).to eq(200)
       end
 
+      it "refuses image under other model" do
+        other_url = "/inventory/#{@pool.id}/models/#{create(:leihs_model).id}/images/"
+        resp = client.get "#{other_url}#{image_id}"
+        expect(resp.status).to eq(404)
+      end
+
       it "retrieves image thumbnail by ID and returns status 200" do
         resp = client.get "#{url}#{image_id}/thumbnail"
         expect(resp.status).to eq(200)

@@ -3,33 +3,6 @@ require "pry"
 require_relative "../../../_shared"
 require_relative "../../_common"
 require "faker"
-require "marcel"
-
-def upload_and_expect(file_path, expected_ok)
-  File.open(file_path, "rb") do |file|
-    content_type = Marcel::MimeType.for(file)
-    headers = cookie_header.merge(
-      "Content-Type" => content_type,
-      "X-Filename" => File.basename(file.path),
-      "Content-Length" => file.size.to_s
-    )
-
-    response = json_client_post(
-      "/inventory/#{@inventory_pool.id}/models/#{model_id}/attachments/",
-      body: file,
-      headers: headers,
-      is_binary: true
-    )
-
-    if expected_ok
-      expect(response.status).to eq(200)
-    else
-      expect(response.status).to eq(400)
-      expect(response.body["error"]).to eq("Failed to upload attachment")
-    end
-    response
-  end
-end
 
 describe "Inventory Model" do
   ["inventory_manager"].each do |role|
@@ -70,19 +43,19 @@ describe "Inventory Model" do
       context "upload attachments" do
         it "uploads valid attachment types and sizes" do
           [path_valid_pdf].each do |file_path|
-            upload_and_expect(file_path, true)
+            upload_attachment(file_path, model_id)
           end
         end
 
         it "rejects invalid attachment file types" do
           [path_valid_png, path_valid_jpg, path_valid_jpeg].each do |file_path|
-            upload_and_expect(file_path, true)
+            upload_attachment(file_path, model_id)
           end
         end
 
         context "upload & fetch attachments" do
           before :each do
-            @upload_response = upload_and_expect(path_valid_pdf, true)
+            @upload_response = upload_attachment(path_valid_pdf, model_id)
 
             @attachment_id = @upload_response.body["id"]
             expect(@attachment_id).not_to be_nil
@@ -121,7 +94,7 @@ describe "Inventory Model" do
 
         context "upload & fetch attachment" do
           before :each do
-            @upload_response = upload_and_expect(path_valid_pdf, true)
+            @upload_response = upload_attachment(path_valid_pdf, model_id)
 
             @attachment_id = @upload_response.body["id"]
             expect(@attachment_id).not_to be_nil
@@ -157,7 +130,7 @@ describe "Inventory Model" do
         context "upload different types & fetch attachment as CHROME" do
           it "with content negotiation" do
             [path_valid_pdf, path_valid_png, path_valid_jpg, path_valid_jpeg, path_valid_txt].each do |file|
-              upload_response = upload_and_expect(file, true)
+              upload_response = upload_attachment(file, model_id)
               attachment_id = upload_response.body["id"]
 
               generic_accept_type = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng," \
@@ -173,7 +146,7 @@ describe "Inventory Model" do
         context "upload different types & fetch attachment as FF" do
           it "with content negotiation" do
             [path_valid_pdf, path_valid_png, path_valid_jpg, path_valid_jpeg, path_valid_txt].each do |file|
-              upload_response = upload_and_expect(file, true)
+              upload_response = upload_attachment(file, model_id)
               attachment_id = upload_response.body["id"]
 
               generic_accept_type = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8"

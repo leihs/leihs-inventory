@@ -1,4 +1,4 @@
-(ns leihs.inventory.server.resources.pool.models.model.images.image.constants)
+(ns leihs.inventory.server.resources.pool.images.constants)
 
 (def CONTENT_NEGOTIATION_TYPE_IMAGE "image/*")
 (def ALLOWED_IMAGE_CONTENT_TYPES ["image/png"

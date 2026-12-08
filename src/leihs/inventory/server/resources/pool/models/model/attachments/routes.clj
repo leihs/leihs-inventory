@@ -1,11 +1,10 @@
 (ns leihs.inventory.server.resources.pool.models.model.attachments.routes
   (:require
    [clojure.string :as str]
-   [leihs.inventory.server.resources.pool.attachments.constants :refer [config-get]]
-   [leihs.inventory.server.resources.pool.attachments.shared :refer [index-resources
-                                                                     post-resource]]
    [leihs.inventory.server.resources.pool.attachments.types :refer [attachment-response
                                                                     get-attachments-response]]
+   [leihs.inventory.server.resources.pool.models.model.attachments.main :as attachments]
+   [leihs.inventory.server.utils.upload :refer [config-get]]
    [reitit.coercion.schema]
    [ring.middleware.accept]
    [schema.core :as s]))
@@ -20,7 +19,7 @@
                        :query {(s/optional-key :page) s/Int
                                (s/optional-key :size) s/Int}}
           :produces ["application/json"]
-          :handler index-resources
+          :handler attachments/index-resources
           :responses {200 {:description "OK"
                            :body get-attachments-response}
                       404 {:description "Not Found"}
@@ -35,7 +34,7 @@
            :parameters {:path {:pool_id s/Uuid
                                :model_id s/Uuid}
                         :header {:x-filename s/Str}}
-           :handler post-resource
+           :handler attachments/post-resource
            :responses {200 {:description "OK"
                             :body attachment-response}
                                 ;:body s/Any}

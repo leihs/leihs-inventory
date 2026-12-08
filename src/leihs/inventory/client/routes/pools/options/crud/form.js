@@ -5,6 +5,15 @@ export const schema = z.object({
   inventory_code: z.string().min(1),
   version: z.string().optional(),
   price: z.coerce.number().lt(1000000).gte(0).multipleOf(0.01),
+  images: z
+    .array(
+      z.object({
+        id: z.string().nullable(),
+        file: z.instanceof(File).optional(),
+        is_cover: z.boolean(),
+      }),
+    )
+    .optional(),
 })
 
 export const structure = [
@@ -43,6 +52,21 @@ export const structure = [
         component: "price",
         props: {
           "auto-complete": "off",
+        },
+      },
+    ],
+  },
+  {
+    title: "pool.option.images.title",
+    blocks: [
+      {
+        name: "images",
+        label: "pool.option.images.blocks.images.label",
+        component: "image-dropzone",
+        props: {
+          sortable: false,
+          multiple: true,
+          filetypes: "jpeg,png",
         },
       },
     ],

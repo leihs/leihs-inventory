@@ -1,33 +1,6 @@
 require "spec_helper"
 require "pry"
 require_relative "../../_shared"
-require "marcel"
-
-def upload_and_expect(file_path, model_id, expected_ok)
-  File.open(file_path, "rb") do |file|
-    content_type = Marcel::MimeType.for(file)
-    headers = cookie_header.merge(
-      "Content-Type" => content_type,
-      "X-Filename" => File.basename(file.path),
-      "Content-Length" => file.size.to_s
-    )
-
-    response = json_client_post(
-      "/inventory/#{@inventory_pool.id}/models/#{model_id}/attachments/",
-      body: file,
-      headers: headers,
-      is_binary: true
-    )
-
-    if expected_ok
-      expect(response.status).to eq(200)
-    else
-      expect(response.status).to eq(400)
-      expect(response.body["message"]).to eq("Failed to upload attachment")
-    end
-    response
-  end
-end
 
 describe "Inventory Model Management" do
   context "when interacting with inventory models in a specific inventory pool" do
@@ -77,7 +50,7 @@ describe "Inventory Model Management" do
 
       model_id = resp.body["id"]
       [path_test_pdf].each do |file_path|
-        upload_and_expect(file_path, model_id, true)
+        upload_attachment(file_path, model_id)
       end
 
       expect(Attachment.where(model_id: model_id).count).to eq(1)
@@ -100,7 +73,7 @@ describe "Inventory Model Management" do
       # upload attachments
       model_id = resp.body["id"]
       [path_test_pdf, path_test_pdf].each do |file_path|
-        upload_and_expect(file_path, model_id, true)
+        upload_attachment(file_path, model_id)
       end
       expect(Attachment.where(model_id: model_id).count).to eq(2)
 
@@ -272,7 +245,7 @@ describe "Inventory Model Management" do
 
       model_id = resp.body["id"]
       [path_test_pdf].each do |file_path|
-        upload_and_expect(file_path, model_id, true)
+        upload_attachment(file_path, model_id)
       end
       expect(Attachment.where(model_id: model_id).count).to eq(1)
     end

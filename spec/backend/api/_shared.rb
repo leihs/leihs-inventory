@@ -2,6 +2,7 @@ require "spec_helper"
 require "pry"
 require "faker"
 require "faraday"
+require "marcel"
 
 def create_accessory(inventory_pool_id, model)
   accessory = FactoryBot.create(:accessory, leihs_model: model)
@@ -242,6 +243,24 @@ shared_context :generate_session_header do |accept = "application/json", cookie_
       "Accept" => accept,
       "Cookie" => @user_cookies_str
     }
+  end
+end
+
+def upload_attachment(file_path, model_id)
+  File.open(file_path, "rb") do |file|
+    headers = cookie_header.merge(
+      "Content-Type" => Marcel::MimeType.for(file),
+      "X-Filename" => File.basename(file.path),
+      "Content-Length" => file.size.to_s
+    )
+    response = json_client_post(
+      "/inventory/#{@inventory_pool.id}/models/#{model_id}/attachments/",
+      body: file,
+      headers: headers,
+      is_binary: true
+    )
+    expect(response.status).to eq(200)
+    response
   end
 end
 

@@ -13,7 +13,10 @@ response = {
   "price" => [NilClass, Numeric]
 }
 
-get_response = response.merge("is_deletable" => [TrueClass, FalseClass])
+get_response = response.merge(
+  "is_deletable" => [TrueClass, FalseClass],
+  "images" => Array
+)
 
 ["inventory_manager", "lending_manager"].each do |role|
   describe "Inventory option" do

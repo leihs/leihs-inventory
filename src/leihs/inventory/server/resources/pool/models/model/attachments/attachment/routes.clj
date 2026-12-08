@@ -2,9 +2,9 @@
   (:require
    [clojure.set]
    [leihs.inventory.server.resources.pool.attachments.constants :refer [ACCEPT_TYPES_ATTACHMENT]]
-   [leihs.inventory.server.resources.pool.attachments.shared :as attachment]
    [leihs.inventory.server.resources.pool.attachments.types :refer [error-attachment-not-found
                                                                     get-attachment-response]]
+   [leihs.inventory.server.resources.pool.models.model.attachments.attachment.main :as attachment]
    [reitit.coercion.schema]
    [reitit.coercion.spec]
    [ring.middleware.accept]

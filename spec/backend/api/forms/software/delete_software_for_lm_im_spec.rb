@@ -3,7 +3,6 @@ require "pry"
 require_relative "../../_shared"
 require_relative "../_common"
 require "faker"
-require "marcel"
 
 post_response = {
   "description" => [NilClass, String],
@@ -38,32 +37,6 @@ get_response = {
   "technical_detail" => String,
   "is_deletable" => [TrueClass, FalseClass]
 }
-
-def upload_and_expect(file_path, model_id, expected_ok)
-  File.open(file_path, "rb") do |file|
-    content_type = Marcel::MimeType.for(file)
-    headers = cookie_header.merge(
-      "Content-Type" => content_type,
-      "X-Filename" => File.basename(file.path),
-      "Content-Length" => file.size.to_s
-    )
-
-    response = json_client_post(
-      "/inventory/#{@inventory_pool.id}/models/#{model_id}/attachments/",
-      body: file,
-      headers: headers,
-      is_binary: true
-    )
-
-    if expected_ok
-      expect(response.status).to eq(200)
-    else
-      expect(response.status).to eq(400)
-      expect(response.body["message"]).to eq("Failed to upload attachment")
-    end
-    response
-  end
-end
 
 describe "Inventory Software" do
   ["inventory_manager", "lending_manager"].each do |role|
@@ -117,7 +90,7 @@ describe "Inventory Software" do
 
         model_id = resp.body["id"]
         [File.open(path_test_pdf, "rb"), File.open(path_test2_pdf, "rb")].each do |file_path|
-          upload_and_expect(file_path, model_id, true)
+          upload_attachment(file_path, model_id)
         end
 
         # fetch created software
