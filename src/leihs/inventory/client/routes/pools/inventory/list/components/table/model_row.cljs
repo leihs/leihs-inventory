@@ -6,16 +6,14 @@
    ["@@/dropdown-menu" :refer [DropdownMenu DropdownMenuContent
                                DropdownMenuItem DropdownMenuTrigger]]
    ["@@/table" :refer [TableCell]]
-   ["@@/tooltip" :refer [Tooltip TooltipTrigger TooltipContent]]
-   ["lucide-react" :refer [Ellipsis Columns3Cog ImageOff ChevronDown SquareMenu Package]]
+   ["@@/tooltip" :refer [Tooltip TooltipContent TooltipTrigger]]
+   ["lucide-react" :refer [ChevronDown ImageOff Package]]
    ["react-i18next" :refer [useTranslation]]
    ["react-router" :as router :refer [Link]]
-   [clojure.string :as str]
    [leihs.inventory.client.components.image-modal :refer [ImageModal]]
    [leihs.inventory.client.components.typo :refer [Typo]]
    [leihs.inventory.client.lib.client :refer [http-client]]
    [leihs.inventory.client.lib.errors :as errors]
-   [leihs.inventory.client.lib.hooks :as hooks]
    [leihs.inventory.client.lib.utils :refer [cj jc]]
    [leihs.inventory.client.routes.pools.inventory.list.components.table.expandable-row :refer [ExpandableRow]]
    [leihs.inventory.client.routes.pools.inventory.list.components.table.item-row :refer [ItemRow]]
@@ -93,12 +91,8 @@
                ($ ImageModal {:url (get-in model [:image :url])
                               :alt (str (:product model) " " (:version model))}))
 
-            (case (-> model :type)
-              "Option"
-              ($ :div {:class-name "flex min-w-12 h-12 justify-center items-center rounded border p-2"}
-                 ($ Columns3Cog {:class-name "w-6 h-6 text-border"}))
-              ($ :div {:class-name "flex min-w-12 h-12 justify-center items-center rounded border p-2"}
-                 ($ ImageOff {:class-name "w-6 h-6 text-border"})))))
+            ($ :div {:class-name "flex min-w-12 h-12 justify-center items-center rounded border p-2"}
+               ($ ImageOff {:class-name "w-6 h-6 text-border"}))))
 
        ($ TableCell
           ($ :div {:class-name "flex gap-[2px] items-center"}

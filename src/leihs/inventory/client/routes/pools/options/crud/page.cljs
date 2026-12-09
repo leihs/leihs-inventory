@@ -112,7 +112,8 @@
                                                (->> (:images data)
                                                     (map :id)
                                                     (remove (set (map :id form-images)))))
-                            option-data (cj (dissoc (jc submit-data) :images))
+                            loaded-cover-id (->> (:images data) (filter :is_cover) first :id)
+                            option-data (-> submit-data jc (dissoc :images) cj)
 
                             option-res (if is-create
                                          (<p! (-> http-client
@@ -159,11 +160,12 @@
                                 (when is_cover
                                   (reset! uploaded-cover-id (.. image-res -image -id)))))
 
-                            (when-let [cover-id (or (:id (first (filter :is_cover form-images)))
+                            (when-let [cover-id (or (->> form-images (filter :is_cover) first :id)
                                                     @uploaded-cover-id)]
-                              (<p! (.patch http-client
-                                           (str "/inventory/" pool-id "/options/" option-id)
-                                           (js/JSON.stringify (cj {:is_cover cover-id})))))
+                              (when (not= cover-id loaded-cover-id)
+                                (<p! (.patch http-client
+                                             (str "/inventory/" pool-id "/options/" option-id)
+                                             (js/JSON.stringify (cj {:is_cover cover-id}))))))
 
                             (if is-create
                               (.. toast (success (t "pool.option.create.success")))
