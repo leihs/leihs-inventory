@@ -3,6 +3,16 @@
 # https://google.github.io/osv-scanner/configuration/
 
 [[IgnoredVulns]]
-id = "GHSA-g3hv-75wg-m249"
-ignoreUntil = 2027-01-15
-reason = "minimatch 9.0.9 via sucrase/glob 10 (build tooling): no 9.x fix; patterns come from config, not user input"
+id = "GHSA-2xp8-p559-r942"
+effectiveUntil = 2027-01-15
+reason = "css-what 6/7 via svgo (build tooling): no svgo release allows the fixed 8.x; only parses our own CSS/SVGs"
+
+[[IgnoredVulns]]
+id = "GHSA-4x64-245j-54h4"
+effectiveUntil = 2027-01-15
+reason = "css-what 6/7 via svgo (build tooling): no svgo release allows the fixed 8.x; only parses our own CSS/SVGs"
+
+[[IgnoredVulns]]
+id = "GHSA-9j36-46c5-8qff"
+effectiveUntil = 2027-01-15
+reason = "css-what 6/7 via svgo (build tooling): no svgo release allows the fixed 8.x; only parses our own CSS/SVGs"
