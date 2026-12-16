@@ -3,10 +3,10 @@ traits:
 
 scripts:
 
-  inventory-firefox-asdf-install:
-    exclusive_executor_resource: asdf-firefox
+  inventory-nodejs-setup:
+    exclusive_executor_resource: nodejs-setup
     body: |
       #!/usr/bin/env bash
       set -euo pipefail
       cd $LEIHS_INVENTORY_DIR
-      ./bin/env/firefox-setup
+      ./bin/env/nodejs-setup

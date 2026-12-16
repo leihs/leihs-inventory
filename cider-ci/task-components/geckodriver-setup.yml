@@ -3,10 +3,10 @@ traits:
 
 scripts:
 
-  inventory-nodejs-asdf-install:
-    exclusive_executor_resource: asdf-nodejs
+  inventory-geckodriver-setup:
+    exclusive_executor_resource: geckodriver-setup
     body: |
       #!/usr/bin/env bash
       set -euo pipefail
       cd $LEIHS_INVENTORY_DIR
-      ./bin/env/nodejs-setup
+      ./bin/env/geckodriver-setup

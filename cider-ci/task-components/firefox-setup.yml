@@ -3,10 +3,10 @@ traits:
 
 scripts:
 
-  inventory-geckdriver-asdf-install:
-    exclusive_executor_resource: asdf-geckodriver
+  inventory-firefox-setup:
+    exclusive_executor_resource: firefox-setup
     body: |
       #!/usr/bin/env bash
       set -euo pipefail
       cd $LEIHS_INVENTORY_DIR
-      ./bin/env/geckodriver-setup
+      ./bin/env/firefox-setup

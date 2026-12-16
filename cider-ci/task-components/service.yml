@@ -1,12 +1,12 @@
 include:
-  - cider-ci/task-components/asdf-nodejs.yml
+  - cider-ci/task-components/nodejs-setup.yml
 
 scripts:
 
   inventory-service-run:
     start_when:
       nodejs is installed:
-        script_key: inventory-nodejs-asdf-install
+        script_key: inventory-nodejs-setup
       uberjar has been built:
         script_key: inventory-build-uberjar
       database has been created:
