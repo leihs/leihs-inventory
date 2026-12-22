@@ -11,8 +11,7 @@
 
 (def ERROR_GET_USER "Failed to get user")
 
-(def fields [:s.user_image_url
-             :s.logo_url
+(def fields [:s.logo_url
              :s.logo_light
              :s.logo_dark
              :s.local_currency_string
