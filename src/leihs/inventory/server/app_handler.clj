@@ -3,6 +3,7 @@
    [leihs.core.anti-csrf.back :as anti-csrf]
    [leihs.core.db :as db]
    [leihs.core.http-cache-buster2 :as cache-buster2]
+   [leihs.core.instance-banner :as instance-banner]
    [leihs.core.ring-audits :as ring-audits]
    [leihs.core.routing.back :as core-routing]
    [leihs.core.routing.dispatch-content-type :as dispatch-content-type]
@@ -37,6 +38,7 @@
                   wrap-handle-coercion-error
                   db/wrap-tx
                   settings/wrap
+                  instance-banner/wrap
                   core-routing/wrap-canonicalize-params-maps
                   muuntaja/format-middleware
                   ring-audits/wrap
