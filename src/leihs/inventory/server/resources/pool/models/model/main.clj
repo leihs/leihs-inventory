@@ -221,8 +221,6 @@
                                         (sql/returning :*)
                                         sql-format))]
 
-              (db-operation tx :delete :images [:= :target_id model-id])
-
               (let [remaining-attachments (db-operation tx :select :attachments [:= :model_id model-id])
                     remaining-images (db-operation tx :select :images [:= :target_id model-id])
                     result {:deleted_attachments (remove-nil-values (filter-keys attachments [:id :model_id :filename :size]))

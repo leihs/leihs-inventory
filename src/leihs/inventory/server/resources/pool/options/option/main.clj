@@ -79,12 +79,8 @@
                     (sql/returning :*)
                     sql-format)]
       (if-let [deleted-option (jdbc/execute-one! tx query)]
-        (do
-          (jdbc/execute! tx (-> (sql/delete-from :images)
-                                (sql/where [:= :target_id option-id])
-                                sql-format))
-          (response (-> deleted-option
-                        (filter-map-by-spec ::type/get-response-option))))
+        (response (-> deleted-option
+                      (filter-map-by-spec ::type/get-response-option)))
         (not-found {:message DELETE_OPTION_ERROR})))
     (catch Exception e
       (log-by-severity DELETE_OPTION_ERROR e)

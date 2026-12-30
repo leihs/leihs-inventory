@@ -53,6 +53,24 @@ describe "Inventory Model" do
         expect(resp.body["deleted_model"].count).to eq(1)
       end
 
+      it "deletes images and thumbnails with the model" do
+        model = FactoryBot.create(:leihs_model)
+        thumbnail = FactoryBot.build(:image, :for_leihs_model, target: model, thumbnail: true)
+        image = FactoryBot.create(:image, :for_leihs_model, target: model, thumbnails: [thumbnail])
+        other_image = FactoryBot.create(:image, :for_leihs_model)
+        model.update(cover_image_id: image.id)
+
+        resp = json_client_delete(
+          "/inventory/#{pool_id}/models/#{model.id}",
+          headers: cookie_header
+        )
+        expect(resp.status).to eq(200)
+        expect(resp.body["deleted_images"].map { |i| i["id"] })
+          .to contain_exactly(image.id, thumbnail.id)
+        expect(Image.where(target_id: model.id).count).to eq(0)
+        expect(Image.where(id: other_image.id).count).to eq(1)
+      end
+
       describe "with reservation & no order in status 'draft'" do
         before do
           resp = json_client_post(
