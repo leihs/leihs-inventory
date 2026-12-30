@@ -125,6 +125,23 @@ describe "Inventory Model" do
             expect(resp.headers["content-type"]).to eq("image/png")
           end
 
+          it "sets own image as cover" do
+            resp = json_client_patch("/inventory/#{pool_id}/models/#{model_id}",
+              body: {is_cover: @image_id},
+              headers: cookie_header)
+            expect(resp.status).to eq(200)
+            expect(model.reload.cover_image_id).to eq(@image_id)
+          end
+
+          it "refuses image of other model as cover" do
+            other = FactoryBot.create(:image, :for_leihs_model)
+            resp = json_client_patch("/inventory/#{pool_id}/models/#{model_id}",
+              body: {is_cover: other.id},
+              headers: cookie_header)
+            expect(resp.status).to eq(404)
+            expect(model.reload.cover_image_id).to be_nil
+          end
+
           it "returns 404 for customers when accessing model images, otherwise returns image info without is_cover set" do
             @upload_response.body["thumbnail"]["id"]
 

@@ -246,9 +246,10 @@
   (let [model-id (to-uuid (get-in req [:path-params :model_id]))
         tx (:tx req)
         is-cover (-> req :body-params :is_cover)
-        image (jdbc/execute-one! tx (-> (sql/select :*)
+        image (jdbc/execute-one! tx (-> (sql/select :id)
                                         (sql/from :images)
-                                        (sql/where [:= :id (to-uuid is-cover)])
+                                        (sql/where [:= :id (to-uuid is-cover)]
+                                                   [:= :target_id model-id])
                                         sql-format))]
     (if (nil? image)
       (not-found {:message "Failed to patch model"})
