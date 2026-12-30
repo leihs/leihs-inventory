@@ -101,7 +101,7 @@
 (sa/def :nil/id (sa/nilable uuid?))
 (sa/def :nil-pos-number/price (sa/nilable non-neg-number?))
 (sa/def ::properties any?)
-(sa/def ::manufacturer any?)
+(sa/def ::manufacturer (sa/nilable string?))
 (sa/def ::version (sa/nilable string?))
 (sa/def ::technical_detail string?)
 (sa/def :any/id any?) ;; UUID spec

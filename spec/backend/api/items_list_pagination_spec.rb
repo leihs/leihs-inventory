@@ -514,6 +514,30 @@ describe "Swagger Inventory Endpoints - Items List (pagination)" do
           resp = client.get("#{base_url}?page=1&filter_q=not-edn-at-all")
           expect(resp.status).to eq(400)
         end
+
+        # the value of a comparison is a plain value, nothing else EDN can express
+        it "rejects values which are not plain values" do
+          ['[:raw "1=1"]', '{:raw "1=1"}', ":name", "name", "\#{\"a\" \"b\"}", '("a" "b")'].each do |value|
+            [
+              "{:inventory_code #{value}}",
+              "{:inventory_code {:$eq #{value}}}",
+              "{:price {:$gte #{value}}}",
+              "{:note {:$lte #{value}}}"
+            ].each do |filter|
+              resp = client.get(filter_url(filter))
+              expect(resp.status).to eq(400), "expected 400 for #{filter} but got #{resp.status}"
+            end
+          end
+        end
+
+        it "still accepts plain values" do
+          expect(fetch_filtered('{:inventory_code "ITZ21122"}').map { |i| i["id"] })
+            .to include(entry[:id].to_s)
+          expect(fetch_filtered('{:inventory_code {:$eq "ITZ21122"}}').map { |i| i["id"] })
+            .to include(entry[:id].to_s)
+          expect(fetch_filtered("{:price {:$gte 50}}").map { |i| i["id"] })
+            .to include(entry[:id].to_s)
+        end
       end
 
       # Comprehensive tests for all supported fields and operators

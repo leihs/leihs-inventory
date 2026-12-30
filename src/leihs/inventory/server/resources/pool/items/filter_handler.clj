@@ -122,18 +122,33 @@
 ;; MQL EDN -> SQL WHERE
 ;; ------------------------------------------------------------
 
+(defn- scalar-value!
+  "The value of a comparison is a plain value: a string, a number, a boolean,
+   a UUID or a date. Anything else EDN can express, e.g. a vector, a map, a
+   keyword or a symbol, is not a value to compare with."
+  [value]
+  (if (or (nil? value) (string? value) (number? value) (boolean? value)
+          (uuid? value)
+          (instance? java.util.Date value)
+          (instance? java.time.temporal.Temporal value))
+    value
+    (throw (ex-info INVALID_FILTER {:value (pr-str value)
+                                    :hint "the value of a comparison must be a plain value"
+                                    :status 400}))))
+
 (defn- parse-value-by-type [value data-type]
-  (try
-    (case data-type
-      :uuid (if (string? value) (UUID/fromString value) value)
-      :integer (if (string? value) (Integer/parseInt value) value)
-      :bigint (if (string? value) (Long/parseLong value) value)
-      :decimal (if (string? value) (bigdec value) value)
-      :numeric (if (string? value) (bigdec value) value)
-      :boolean (if (string? value) (Boolean/parseBoolean value) value)
-      :date (parse-date-value value)
-      value)
-    (catch Exception _ value)))
+  (scalar-value!
+   (try
+     (case data-type
+       :uuid (if (string? value) (UUID/fromString value) value)
+       :integer (if (string? value) (Integer/parseInt value) value)
+       :bigint (if (string? value) (Long/parseLong value) value)
+       :decimal (if (string? value) (bigdec value) value)
+       :numeric (if (string? value) (bigdec value) value)
+       :boolean (if (string? value) (Boolean/parseBoolean value) value)
+       :date (parse-date-value value)
+       value)
+     (catch Exception _ value))))
 
 (defn- field-sql-expr
   "Return HoneySQL expression for a filter field. Qualify with table aliases so WHERE works

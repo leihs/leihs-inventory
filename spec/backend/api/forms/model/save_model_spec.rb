@@ -147,6 +147,43 @@ describe "Inventory Model" do
           expect(resp.status).to eq(400)
           expect(resp.body["message"]).to eq("Field ':key' cannot be an empty string.")
         end
+
+        it "takes the manufacturer as text only" do
+          [{"raw" => "(select 'x')"}, ["a", "b"], 42].each do |manufacturer|
+            resp = json_client_post(
+              "/inventory/#{pool_id}/models/",
+              body: {"product" => "Model-Manufacturer", "manufacturer" => manufacturer},
+              headers: cookie_header
+            )
+            expect(resp.status).to be_between(400, 499)
+          end
+          expect(LeihsModel.where(product: "Model-Manufacturer").count).to eq(0)
+
+          resp = json_client_post(
+            "/inventory/#{pool_id}/models/",
+            body: {"product" => "Model-Manufacturer", "manufacturer" => "A Company"},
+            headers: cookie_header
+          )
+          expect(resp.status).to eq(200)
+          model_id = resp.body["id"]
+
+          resp = json_client_put(
+            "/inventory/#{pool_id}/models/#{model_id}",
+            body: {
+              "product" => "Model-Manufacturer",
+              "manufacturer" => {"raw" => "(select 'x')"},
+              "is_package" => false,
+              "categories" => [],
+              "compatibles" => [],
+              "entitlements" => [],
+              "properties" => [],
+              "accessories" => []
+            },
+            headers: cookie_header
+          )
+          expect(resp.status).to be_between(400, 499)
+          expect(LeihsModel.where(id: model_id).first.manufacturer).to eq("A Company")
+        end
       end
 
       context "update model nil handling" do
